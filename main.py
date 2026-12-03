@@ -56,7 +56,7 @@ def ejecutar_flujo_modulo(clave, datos):
             {"autocompletado": res_trie, "kmp": res_kmp},
             round(t_trie + t_kmp, 3),
         )
-
+    
     if clave == "modulo_2":
             nodos = datos.get("nodos", [])
             calles = datos.get("calles", [])
@@ -72,13 +72,30 @@ def ejecutar_flujo_modulo(clave, datos):
             else:
                 nodos_dict = nodos or {}
     
-            grafo, t_grafo = ejecutar_con_medicion(mod.construir_grafo, calles, nodos_dict)
+            calles_normalizadas = []
+            for c in calles:
+                if isinstance(c, dict):
+                    u = c.get("origen", c.get("origen_id", c.get("u")))
+                    v = c.get("destino", c.get("destino_id", c.get("v")))
+                    w = float(c.get("peso", c.get("distancia", c.get("distancia_metros", 0))))
+                    un_sentido = c.get("es_un_sentido", c.get("sentido", c.get("one_way", False)))
+                    if isinstance(un_sentido, str):
+                        un_sentido = un_sentido.strip().lower() in ("true", "1", "si", "sí", "yes", "verdadero")
+                    calles_normalizadas.append((u, v, w, bool(un_sentido)))
+                elif isinstance(c, (list, tuple)) and len(c) >= 3:
+                    u, v, w = c[0], c[1], float(c[2])
+                    resto = c[3] if len(c) > 3 else False
+                    if isinstance(resto, str):
+                        resto = resto.strip().lower() in ("true", "1", "si", "sí", "yes", "verdadero")
+                    calles_normalizadas.append((u, v, w, bool(resto)))
+    
+            grafo, t_grafo = ejecutar_con_medicion(mod.construir_grafo, calles_normalizadas, nodos_dict)
             res_dij, t_dij = ejecutar_con_medicion(mod.dijkstra, grafo, ori, dst)
             res_dag, t_dag = ejecutar_con_medicion(mod.ruteo_dag, grafo, ori, dst)
             return construir_paquete_salida(
                 "modulo_2",
                 "Dijkstra + DAG",
-                {"origen": ori, "destino": dst, "nodos": len(nodos_dict), "calles": len(calles)},
+                {"origen": ori, "destino": dst, "nodos": len(nodos_dict), "calles": len(calles_normalizadas)},
                 {"dijkstra": res_dij, "dag": res_dag},
                 round(t_grafo + t_dij + t_dag, 3),
             )
