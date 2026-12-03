@@ -8,7 +8,7 @@ import time
 CONTRATOS_MODULOS = {
     "modulo_1": {
         "nombre": "Analisis de Trafico y Busqueda (Cadenas)",
-        "modulo_python": "src.modules.m1_strings",
+        "modulo_python": "src.modules.m1_strings.__init__",
         "responsable": "Lead Algorithm Engineer (Core 2)",
         "funciones": ["construir_trie", "autocompletar_trie", "buscar_patron_kmp"],
     },
