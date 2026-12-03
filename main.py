@@ -62,14 +62,15 @@ def ejecutar_flujo_modulo(clave, datos):
         calles = datos.get("calles", [])
         ori = nodos[0]["id"] if nodos else 1
         dst = nodos[-1]["id"] if nodos else 1
-        res_dij, t_dij = ejecutar_con_medicion(mod.dijkstra, nodos, calles, ori, dst)
-        res_dag, t_dag = ejecutar_con_medicion(mod.ruteo_dag, nodos, calles, ori, dst)
+        grafo, t_grafo = ejecutar_con_medicion(mod.construir_grafo, calles, nodos)
+        res_dij, t_dij = ejecutar_con_medicion(mod.dijkstra, grafo, ori, dst)
+        res_dag, t_dag = ejecutaro_con_medicion(mod.ruteo_dag, grafo, ori, dst)
         return construir_paquete_salida(
             "modulo_2",
             "Dijkstra + DAG",
-            {"origen": ori, "destino": dst},
+            {"origen": ori, "destino": dst, "nodos": len(nodos), "calles": len(calles)},
             {"dijkstra": res_dij, "dag": res_dag},
-            round(t_dij + t_dag, 3),
+            round(t_grafo, t_dij + t_dag, 3),
         )
 
     if clave == "modulo_3":
