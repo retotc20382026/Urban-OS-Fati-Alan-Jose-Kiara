@@ -58,3 +58,59 @@ def load_street_names(path, column=None):
     else:
         raise ValueError(f"Formato no soportado: {ext}")
     return Counter(n for n in names if n)
+
+def load_traffic_log(path, join_lines=True):
+    """Lee el registro de tráfico como UNA sola cadena (quita espacios y saltos de línea)."""
+    with open(path, encoding="utf-8") as f:
+        if join_lines:
+            return "".join(f.read().split())
+        return f.read()
+
+# ---------- Módulo 2: grafo de la ciudad (nodos.csv + calles.csv) ----------
+def parse_id(x):
+    x = str(x).strip()
+    try:
+        return int(x)
+    except ValueError:
+        return x
+
+
+def _col(fields, *names, required=True):
+    low = {f.strip().lower(): f for f in (fields or [])}
+    for n in names:
+        if n in low:
+            return low[n]
+    if required:
+        raise ValueError(f"Falta la columna '{names[0]}'. Columnas: {list(fields or [])}")
+    return None
+
+
+def load_nodes(path):
+    """nodos.csv (ID,Latitud,Longitud,Nombre) -> {id: {'lat','lon','nombre'}}"""
+    nodes = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        r = csv.DictReader(f)
+        c_id = _col(r.fieldnames, "id")
+        c_lat = _col(r.fieldnames, "latitud", "lat")
+        c_lon = _col(r.fieldnames, "longitud", "lon", "lng")
+        c_nom = _col(r.fieldnames, "nombre", "name", required=False)
+        for row in r:
+            nodes[parse_id(row[c_id])] = {
+                "lat": float(row[c_lat]),
+                "lon": float(row[c_lon]),
+                "nombre": (row.get(c_nom) or "").strip() if c_nom else "",
+            }
+    return nodes
+
+
+def load_edges(path):
+    """calles.csv (Origen_ID,Destino_ID,Distancia_Metros,Es_Un_Sentido) -> genera (u, v, peso, un_sentido)"""
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        r = csv.DictReader(f)
+        c_u = _col(r.fieldnames, "origen_id", "origen")
+        c_v = _col(r.fieldnames, "destino_id", "destino")
+        c_w = _col(r.fieldnames, "distancia_metros", "distancia", "peso")
+        c_s = _col(r.fieldnames, "es_un_sentido", "sentido", required=False)
+        for row in r:
+            one_way = bool(c_s) and str(row[c_s]).strip().lower() in ("true", "1", "si", "sí", "yes", "verdadero")
+            yield parse_id(row[c_u]), parse_id(row[c_v]), float(row[c_w]), one_way
