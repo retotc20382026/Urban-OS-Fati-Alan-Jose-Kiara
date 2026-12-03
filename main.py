@@ -91,7 +91,9 @@ def ejecutar_flujo_modulo(clave, datos):
     
             grafo, t_grafo = ejecutar_con_medicion(mod.construir_grafo, calles_normalizadas, nodos_dict)
             res_dij, t_dij = ejecutar_con_medicion(mod.dijkstra, grafo, ori, dst)
-            res_dag, t_dag = ejecutar_con_medicion(mod.ruteo_dag, grafo, ori)
+            obras = datos.get("obras", {})
+            dependencias = datos.get("dependencias", [])
+            res_dag, t_dag = ejecutar_con_medicion(mod.ruteo_dag, obras, dependencias)
             return construir_paquete_salida(
                 "modulo_2",
                 "Dijkstra + DAG",
