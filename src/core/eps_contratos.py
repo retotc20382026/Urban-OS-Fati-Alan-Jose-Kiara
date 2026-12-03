@@ -8,7 +8,7 @@ import time
 CONTRATOS_MODULOS = {
     "modulo_1": {
         "nombre": "Analisis de Trafico y Busqueda (Cadenas)",
-        "modulo_python": "src.modules.m1_strings.__init__",
+        "modulo_python": "src.modules.m1_strings",
         "responsable": "Lead Algorithm Engineer (Core 2)",
         "funciones": ["construir_trie", "autocompletar_trie", "buscar_patron_kmp"],
     },
@@ -16,7 +16,7 @@ CONTRATOS_MODULOS = {
         "nombre": "Ruteo de Emergencias (Caminos Minimos)",
         "modulo_python": "src.modules.m2_routing",
         "responsable": "Lead Algorithm Engineer (Core 1)",
-        "funciones": ["dijkstra", "ruteo_dag"],
+        "funciones": ["construir_grafo", "dijkstra", "ruteo_dag"],
     },
     "modulo_3": {
         "nombre": "Infraestructura y Evacuacion (Arboles y Flujo)",
